@@ -20,6 +20,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using LiveChartsCore.Measure;
 
 namespace TaipeiRoadWorkMonitor
 {
@@ -579,17 +580,25 @@ namespace TaipeiRoadWorkMonitor
                 new SKColor(63, 63, 70)
             };
 
+            // ✅ 貼上這整段取代上面：
+            double totalPieCount = Math.Max(1, categoryGroups.Sum(x => x.Count));
+
             var pieSeries = new List<ISeries>();
             for (int i = 0; i < categoryGroups.Count; i++)
             {
                 var cat = categoryGroups[i];
+                bool showLabel = (cat.Count / totalPieCount) >= 0.05;
+
                 pieSeries.Add(new PieSeries<int>
                 {
                     Name = cat.Category,
                     Values = new[] { cat.Count },
-                    InnerRadius = 45,
+                    MaxRadialColumnWidth = 40, // 改成實心圓餅就換成 InnerRadius = 0
                     Fill = new SolidColorPaint(meliusColors[i % meliusColors.Length]),
-                    DataLabelsPaint = new SolidColorPaint(new SKColor(250, 250, 250)) { SKTypeface = _chineseTypeface },
+                    DataLabelsPosition = PolarLabelsPosition.Middle,
+                    DataLabelsPaint = showLabel
+                        ? new SolidColorPaint(new SKColor(250, 250, 250)) { SKTypeface = _chineseTypeface }
+                        : null,
                     DataLabelsSize = 13
                 });
             }
